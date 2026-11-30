@@ -13,6 +13,7 @@ interface ChallengeTabProps {
   onOpenPeriodForChallenge: (challengeId: string) => void;
   onOpenReportForChallenge: (challengeId: string) => void;
   onBatchRollover: (fromChallenge: Challenge) => void;
+  onCreateChallenge: () => void;
 }
 
 /**
@@ -28,22 +29,41 @@ export default function ChallengeTab({
   onOpenPeriodForChallenge,
   onOpenReportForChallenge,
   onBatchRollover,
+  onCreateChallenge,
 }: ChallengeTabProps) {
   const latestChallenge = challenges[0] || null;
 
   return (
     <section className="tab-section">
-      <div className="panel tab-header-card">
-        <h2>🏆 독서 챌린지 목록</h2>
-        <p className="subtitle">
-          월별·기간별 챌린지 달성 현황과 참여 도서를 카드로 한눈에 확인하세요.
-        </p>
+      <div className="panel tab-header-card flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h2>🏆 독서 챌린지 목록</h2>
+          <p className="subtitle">
+            월별·기간별 챌린지 달성 현황과 참여 도서를 카드로 한눈에 확인하세요.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={onCreateChallenge}
+          className="px-4 py-2.5 text-xs sm:text-sm font-bold rounded-xl bg-amber-600 hover:bg-amber-700 text-white shadow-sm transition flex-shrink-0"
+        >
+          + 새 챌린지 만들기
+        </button>
       </div>
 
       {challenges.length === 0 ? (
-        <div className="panel text-center py-12">
+        <div className="panel text-center py-12 space-y-3">
           <p className="text-sm font-bold text-stone-700">등록된 챌린지가 없습니다</p>
-          <p className="text-xs text-stone-500 mt-1">도서를 등록하면 해당 월 챌린지가 자동으로 생성됩니다.</p>
+          <p className="text-xs text-stone-500">
+            새 챌린지를 직접 만들거나, 도서를 등록하면 해당 월 챌린지가 자동으로 생성됩니다.
+          </p>
+          <button
+            type="button"
+            onClick={onCreateChallenge}
+            className="px-4 py-2 text-xs font-bold rounded-xl bg-amber-600 hover:bg-amber-700 text-white shadow-sm transition"
+          >
+            + 첫 챌린지 만들기
+          </button>
         </div>
       ) : (
         <div className="challenge-card-grid">

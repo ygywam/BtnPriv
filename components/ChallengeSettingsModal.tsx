@@ -5,9 +5,9 @@ import { Challenge } from '@/lib/types';
 import { getDaysInMonth } from '@/lib/challengeHelper';
 
 interface ChallengeSettingsModalProps {
-  challenge: Challenge;
+  challenge?: Challenge | null;
   onClose: () => void;
-  onUpdated: () => void;
+  onUpdated: (createdChallengeId?: string) => void;
 }
 
 export default function ChallengeSettingsModal({
@@ -15,9 +15,17 @@ export default function ChallengeSettingsModal({
   onClose,
   onUpdated,
 }: ChallengeSettingsModalProps) {
-  const [startDate, setStartDate] = useState(challenge.startDate || new Date().toISOString().slice(0, 10));
-  const [targetDays, setTargetDays] = useState<number>(challenge.targetDays || 30);
-  const [title, setTitle] = useState(challenge.title || '');
+  const isCreateMode = !challenge;
+  const now = new Date();
+  const defaultYear = now.getFullYear();
+  const defaultMonth = now.getMonth() + 1;
+  const defaultLastDay = getDaysInMonth(defaultYear, defaultMonth);
+  const defaultStartDate = `${defaultYear}-${String(defaultMonth).padStart(2, '0')}-01`;
+  const defaultTitle = `${defaultYear}년 ${defaultMonth}월 챌린지(${defaultMonth}/1~${defaultMonth}/${defaultLastDay})`;
+
+  const [startDate, setStartDate] = useState(challenge?.startDate || defaultStartDate);
+  const [targetDays, setTargetDays] = useState<number>(challenge?.targetDays || defaultLastDay);
+  const [title, setTitle] = useState(challenge?.title || defaultTitle);
   const [isUpdating, setIsUpdating] = useState(false);
 
   // 프리셋 적용 함수
@@ -53,22 +61,35 @@ export default function ChallengeSettingsModal({
       const res = await fetch('/api/challenges', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'update_period',
-          challengeId: challenge.id,
-          startDate,
-          targetDays: Number(targetDays),
-          title,
-        }),
+        body: JSON.stringify(
+          isCreateMode
+            ? {
+                action: 'create',
+                startDate,
+                targetDays: Number(targetDays),
+                title,
+              }
+            : {
+                action: 'update_period',
+                challengeId: challenge.id,
+                startDate,
+                targetDays: Number(targetDays),
+                title,
+              }
+        ),
       });
 
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        const err = await res.json();
-        throw new Error(err.error || '수정 실패');
+        throw new Error(data.error || (isCreateMode ? '생성 실패' : '수정 실패'));
       }
 
-      alert('챌린지 기간 및 일수가 노션에 성공적으로 반영되었습니다!');
-      onUpdated();
+      alert(
+        isCreateMode
+          ? '새 독서 챌린지가 노션에 생성되었습니다!'
+          : '챌린지 기간 및 일수가 노션에 성공적으로 반영되었습니다!'
+      );
+      onUpdated(isCreateMode ? data.challenge?.id : undefined);
       onClose();
     } catch (err: any) {
       alert('오류 발생: ' + err.message);
@@ -83,9 +104,11 @@ export default function ChallengeSettingsModal({
       <div className="modal-card" style={{ maxWidth: '520px' }}>
         <div className="section-title-row">
           <div>
-            <h2>⚙️ 챌린지 기간 및 일수 조절</h2>
+            <h2>{isCreateMode ? '✨ 새 독서 챌린지 만들기' : '⚙️ 챌린지 기간 및 일수 조절'}</h2>
             <p className="subtitle">
-              노션 챌린지 DB의 시작일과 희망 일수를 수정합니다.
+              {isCreateMode
+                ? '노션 챌린지 DB에 새로운 독서 챌린지를 생성합니다.'
+                : '노션 챌린지 DB의 시작일과 희망 일수를 수정합니다.'}
             </p>
           </div>
           <button
@@ -205,7 +228,7 @@ export default function ChallengeSettingsModal({
               disabled={isUpdating}
               className="px-5 py-2.5 text-xs sm:text-sm font-bold rounded-xl bg-amber-600 hover:bg-amber-700 text-white shadow-md transition disabled:opacity-50"
             >
-              {isUpdating ? '저장 중...' : '노션에 반영하기'}
+              {isUpdating ? (isCreateMode ? '생성 중...' : '저장 중...') : isCreateMode ? '새 챌린지 생성' : '노션에 반영하기'}
             </button>
           </div>
         </form>

@@ -90,6 +90,46 @@ export async function getOrCreateChallengeByDate(dateStr?: string): Promise<Chal
 }
 
 /**
+ * 새 독서 챌린지를 노션 DB에 직접 생성
+ */
+export async function createChallenge(
+  startDate: string,
+  targetDays: number,
+  title?: string
+): Promise<Challenge> {
+  if (!NOTION_CHALLENGE_DB_ID) {
+    throw new Error('NOTION_CHALLENGE_DB_ID 환경변수가 설정되지 않았습니다.');
+  }
+
+  const start = new Date(startDate);
+  const year = start.getFullYear();
+  const month = start.getMonth() + 1;
+  const lastDay = getDaysInMonth(year, month);
+  const challengeTitle =
+    title?.trim() || `${year}년 ${month}월 챌린지(${month}/1~${month}/${lastDay})`;
+
+  const newPage = await notion.pages.create({
+    parent: { database_id: NOTION_CHALLENGE_DB_ID },
+    properties: {
+      '*챌린지 이름': {
+        title: [{ type: 'text', text: { content: challengeTitle } }],
+      },
+      '*챌린지 시작일': {
+        date: { start: startDate },
+      },
+      '*희망 일수': {
+        number: targetDays,
+      },
+      '상태': {
+        status: { name: '진행 중' },
+      },
+    },
+  });
+
+  return parseChallengePage(newPage);
+}
+
+/**
  * 챌린지 기간 및 일수 수동 조절 (1주, 2주, 1달, 2달, 사용자 커스텀)
  */
 export async function updateChallengePeriod(

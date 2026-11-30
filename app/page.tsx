@@ -48,6 +48,7 @@ export default function Home() {
   // 5. 모달 상태
   const [selectedBookId, setSelectedBookId] = useState<string | null>(null);
   const [showPeriodModal, setShowPeriodModal] = useState(false);
+  const [isCreatingChallenge, setIsCreatingChallenge] = useState(false);
   const [showReportModal, setShowReportModal] = useState(false);
   const [modalTargetChallengeId, setModalTargetChallengeId] = useState<string>('');
   const [showSettingsModal, setShowSettingsModal] = useState(false);
@@ -342,6 +343,7 @@ export default function Home() {
             onSelectBook={(b) => setSelectedBookId(b.id)}
             onOpenPeriodModal={() => {
               if (currentChallenge) {
+                setIsCreatingChallenge(false);
                 setModalTargetChallengeId(currentChallenge.id);
                 setShowPeriodModal(true);
               }
@@ -379,6 +381,7 @@ export default function Home() {
               setActiveTab('home');
             }}
             onOpenPeriodForChallenge={(id) => {
+              setIsCreatingChallenge(false);
               setModalTargetChallengeId(id);
               setShowPeriodModal(true);
             }}
@@ -387,6 +390,10 @@ export default function Home() {
               setShowReportModal(true);
             }}
             onBatchRollover={handleBatchRollover}
+            onCreateChallenge={() => {
+              setIsCreatingChallenge(true);
+              setShowPeriodModal(true);
+            }}
           />
         )}
 
@@ -487,11 +494,19 @@ export default function Home() {
         />
       )}
 
-      {showPeriodModal && modalChallenge && (
+      {showPeriodModal && (isCreatingChallenge || modalChallenge) && (
         <ChallengeSettingsModal
-          challenge={modalChallenge}
-          onClose={() => setShowPeriodModal(false)}
-          onUpdated={loadInitialData}
+          challenge={isCreatingChallenge ? null : modalChallenge}
+          onClose={() => {
+            setShowPeriodModal(false);
+            setIsCreatingChallenge(false);
+          }}
+          onUpdated={(createdId) => {
+            if (createdId) {
+              setSelectedChallengeId(createdId);
+            }
+            loadInitialData();
+          }}
         />
       )}
 

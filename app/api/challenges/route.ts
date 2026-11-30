@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { notion, NOTION_CHALLENGE_DB_ID } from '@/lib/notion';
-import { getOrCreateChallengeByDate, parseChallengePage, updateChallengePeriod } from '@/lib/challengeHelper';
+import { createChallenge, getOrCreateChallengeByDate, parseChallengePage, updateChallengePeriod } from '@/lib/challengeHelper';
 
 // GET /api/challenges - 전체 챌린지 목록 조회
 export async function GET(req: NextRequest) {
@@ -38,6 +38,15 @@ export async function POST(req: NextRequest) {
     if (action === 'get_or_create') {
       const challenge = await getOrCreateChallengeByDate(date);
       return NextResponse.json({ challenge });
+    }
+
+    // 1-1. 새 챌린지 직접 생성
+    if (action === 'create') {
+      if (!startDate || !targetDays) {
+        return NextResponse.json({ error: '시작일(startDate)과 희망 일수(targetDays)는 필수입니다.' }, { status: 400 });
+      }
+      const created = await createChallenge(startDate, Number(targetDays), title);
+      return NextResponse.json({ challenge: created });
     }
 
     // 2. 기존 챌린지 기간 및 일수 조절
