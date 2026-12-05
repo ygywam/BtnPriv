@@ -1,22 +1,50 @@
 'use client';
 
-import React, { useMemo } from 'react';
-import { Book } from '@/lib/types';
+import React, { useMemo, useState } from 'react';
+import { Book, ReadingLog } from '@/lib/types';
 
 interface DexTabProps {
   books: Book[];
+  logs: ReadingLog[];
   onSelectBook: (book: Book) => void;
 }
 
 /**
  * 도감 탭: 그동안 완독한 책(progressRate >= 100)의 표지를 컬렉션 형태로 나열
+ * - 기본 정렬: 완독한 날짜(최신 독서일지 날짜) 최신순
+ * - 선택 정렬: 가나다순 (제목 오름차순)
  */
-export default function DexTab({ books, onSelectBook }: DexTabProps) {
+export default function DexTab({ books, logs, onSelectBook }: DexTabProps) {
+  const [sortBy, setSortBy] = useState<'latest' | 'title'>('latest');
+
+  // 책별 완독 날짜(가장 최근 독서일지 날짜 기준, 없으면 책 등록일 폴백) 계산
+  const completedDateMap = useMemo(() => {
+    const map: Record<string, { dateLabel: string; sortKey: string }> = {};
+    logs.forEach((l) => {
+      if (!l.bookId) return;
+      const datePart = (l.date || l.createdAt || '').replace(/\./g, '-').slice(0, 10);
+      const createdPart = l.createdAt || '';
+      const sortKey = `${datePart}_${createdPart}`;
+      if (!map[l.bookId] || sortKey > map[l.bookId].sortKey) {
+        map[l.bookId] = { dateLabel: datePart, sortKey };
+      }
+    });
+    return map;
+  }, [logs]);
+
   const completedBooks = useMemo(() => {
     return books
       .filter((b) => (b.progressRate || 0) >= 100)
-      .sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
-  }, [books]);
+      .sort((a, b) => {
+        if (sortBy === 'title') {
+          return a.title.localeCompare(b.title, 'ko-KR');
+        }
+        const aKey = completedDateMap[a.id]?.sortKey || (a.createdAt || '').slice(0, 10);
+        const bKey = completedDateMap[b.id]?.sortKey || (b.createdAt || '').slice(0, 10);
+        if (bKey !== aKey) return bKey.localeCompare(aKey);
+        return new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime();
+      });
+  }, [books, sortBy, completedDateMap]);
 
   const totalCompletedPages = useMemo(() => {
     return completedBooks.reduce((sum, b) => sum + (b.totalPage || b.readPages || 0), 0);
@@ -30,14 +58,32 @@ export default function DexTab({ books, onSelectBook }: DexTabProps) {
             <h2>🐾 완독 도서 도감</h2>
             <p className="subtitle">그동안 끝까지 읽어낸 책들의 표지 컬렉션입니다. 표지를 눌러 기록을 다시 열어보세요.</p>
           </div>
-          <div className="dex-stats-pills">
-            <div className="dex-stat-pill">
-              <span>완독</span>
-              <strong>{completedBooks.length}권</strong>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="filter-group" role="group" aria-label="도감 정렬 기준">
+              <button
+                type="button"
+                className={`filter-btn ${sortBy === 'latest' ? 'active' : ''}`}
+                onClick={() => setSortBy('latest')}
+              >
+                최신 완독순
+              </button>
+              <button
+                type="button"
+                className={`filter-btn ${sortBy === 'title' ? 'active' : ''}`}
+                onClick={() => setSortBy('title')}
+              >
+                가나다순
+              </button>
             </div>
-            <div className="dex-stat-pill">
-              <span>누적</span>
-              <strong>{totalCompletedPages.toLocaleString()}쪽</strong>
+            <div className="dex-stats-pills">
+              <div className="dex-stat-pill">
+                <span>완독</span>
+                <strong>{completedBooks.length}권</strong>
+              </div>
+              <div className="dex-stat-pill">
+                <span>누적</span>
+                <strong>{totalCompletedPages.toLocaleString()}쪽</strong>
+              </div>
             </div>
           </div>
         </div>

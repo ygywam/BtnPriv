@@ -407,7 +407,7 @@ export default function Home() {
           />
         )}
 
-        {activeTab === 'dex' && <DexTab books={books} onSelectBook={(b) => setSelectedBookId(b.id)} />}
+        {activeTab === 'dex' && <DexTab books={books} logs={logs} onSelectBook={(b) => setSelectedBookId(b.id)} />}
       </main>
 
       {/* 4. 푸터 */}
