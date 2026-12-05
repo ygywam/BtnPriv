@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { notion, NOTION_INSIGHT_DB_ID, uploadImageToNotion, queryAllNotionDatabase, buildRichTextChunks } from '@/lib/notion';
-import { getOrCreateChallengeByDate } from '@/lib/challengeHelper';
+import { resolveChallengeIdForDate } from '@/lib/challengeHelper';
 import { Insight } from '@/lib/types';
 
 // 노션 원본 페이지 객체를 Insight 인터페이스로 변환
@@ -102,12 +102,8 @@ export async function POST(req: NextRequest) {
 
     const insightDate = date || new Date().toISOString().slice(0, 10);
 
-    // 날짜 기준으로 해당 월 챌린지 ID 자동 확보
-    let targetChallengeId = challengeId;
-    if (!targetChallengeId) {
-      const autoChallenge = await getOrCreateChallengeByDate(insightDate);
-      targetChallengeId = autoChallenge.id;
-    }
+    // 날짜 기준으로 해당 기간/월 챌린지 ID 자동 확보
+    const targetChallengeId = await resolveChallengeIdForDate(insightDate, challengeId);
 
     const properties: any = {
       '내용': {
@@ -208,9 +204,17 @@ export async function PATCH(req: NextRequest) {
       };
     }
     if (date) {
+      const dateStr = String(date);
       properties['읽은날짜'] = {
-        date: { start: String(date) },
+        date: { start: dateStr },
       };
+      // 수정 시에도 읽은 날짜에 맞는 관련 챌린지를 자동 갱신·연결
+      const matchedChallengeId = await resolveChallengeIdForDate(dateStr);
+      if (matchedChallengeId) {
+        properties['관련 챌린지'] = {
+          relation: [{ id: matchedChallengeId }],
+        };
+      }
     }
 
     const updatedPage = await notion.pages.update({

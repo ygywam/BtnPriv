@@ -8,12 +8,35 @@ export function getDaysInMonth(year: number, month: number): number {
 }
 
 /**
+ * 날짜 문자열(YYYY-MM-DD)에서 타임존 오차 없이 연·월 추출
+ */
+function extractYearMonth(dateStr?: string): { year: number; month: number; normalizedDate: string } {
+  const cleaned = (dateStr || '').trim().replace(/\./g, '-').slice(0, 10);
+  const match = cleaned.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (match) {
+    return {
+      year: parseInt(match[1], 10),
+      month: parseInt(match[2], 10),
+      normalizedDate: cleaned,
+    };
+  }
+  // 한국 표준시(KST) 기준 오늘 날짜 fallback
+  const nowKst = new Date(Date.now() + 9 * 60 * 60 * 1000);
+  const year = nowKst.getUTCFullYear();
+  const month = nowKst.getUTCMonth() + 1;
+  const day = String(nowKst.getUTCDate()).padStart(2, '0');
+  return {
+    year,
+    month,
+    normalizedDate: `${year}-${String(month).padStart(2, '0')}-${day}`,
+  };
+}
+
+/**
  * 날짜(YYYY-MM-DD)를 기준으로 해당 월 챌린지를 찾고, 없으면 노션에 자동 생성
  */
 export async function getOrCreateChallengeByDate(dateStr?: string): Promise<Challenge> {
-  const targetDate = dateStr ? new Date(dateStr) : new Date();
-  const year = targetDate.getFullYear();
-  const month = targetDate.getMonth() + 1;
+  const { year, month } = extractYearMonth(dateStr);
   const lastDay = getDaysInMonth(year, month);
 
   const monthStr = String(month).padStart(2, '0');
@@ -206,4 +229,40 @@ export function parseChallengePage(page: any): Challenge {
     logIds: logRelation,
     insightIds: insightRelation,
   };
+}
+
+/**
+ * 기록 날짜(YYYY-MM-DD)에 가장 알맞은 챌린지 ID를 결정
+ * - preferredChallengeId가 전달되면 해당 챌린지 기간(startDate~endDate)에 날짜가 포함되는지 먼저 검증
+ * - 기간 밖이거나 지정되지 않았으면 기록 날짜의 연·월 챌린지를 조회/자동 생성해 반환
+ */
+export async function resolveChallengeIdForDate(
+  dateStr?: string,
+  preferredChallengeId?: string
+): Promise<string> {
+  const { normalizedDate } = extractYearMonth(dateStr);
+
+  if (preferredChallengeId) {
+    try {
+      const page = (await notion.pages.retrieve({ page_id: preferredChallengeId })) as any;
+      const ch = parseChallengePage(page);
+      if (ch.startDate) {
+        const start = ch.startDate.slice(0, 10);
+        let end = ch.endDate ? ch.endDate.slice(0, 10) : '';
+        if (!end) {
+          const [sy, sm, sd] = start.split('-').map(Number);
+          const dt = new Date(Date.UTC(sy, sm - 1, sd + Math.max(1, ch.targetDays || 30) - 1));
+          end = dt.toISOString().slice(0, 10);
+        }
+        if (normalizedDate >= start && normalizedDate <= end) {
+          return ch.id;
+        }
+      }
+    } catch {
+      // 조회 실패 시 날짜 기반 챌린지 자동 매핑으로 폴백
+    }
+  }
+
+  const autoChallenge = await getOrCreateChallengeByDate(normalizedDate);
+  return autoChallenge.id;
 }

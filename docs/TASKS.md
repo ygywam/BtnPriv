@@ -105,3 +105,9 @@
 - [x] 독서일지 날짜(`logs`) 기반 도서별 완독 날짜 산정 및 최신 완독순 기본 정렬 구현 (`components/tabs/DexTab.tsx`, `app/page.tsx`)
 - [x] 도감 헤더에 `최신 완독순` / `가나다순` 정렬 토글 버튼 추가 (`components/tabs/DexTab.tsx`)
 - [x] Git 커밋 및 GitHub 원격 저장소(`main`) 동기화 푸시
+
+## 15단계: 독서일지·문장수집 수정 및 작성 시 날짜 기반 챌린지 자동 연결·갱신
+- [x] 타임존 오차 없는 날짜 파싱 및 기간 검증 공용 헬퍼(`resolveChallengeIdForDate`) 구현 (`lib/challengeHelper.ts`)
+- [x] 독서일지(`PATCH /api/logs`) 및 문장수집(`PATCH /api/insights`) 수정 시 읽은 날짜에 맞는 `관련 챌린지` Relation 자동 갱신
+- [x] 독서일지·문장수집 신규 작성(`POST`) 시에도 날짜가 챌린지 기간 밖이면 날짜 기준 월 챌린지로 자동 보정
+- [x] Git 커밋 및 GitHub 원격 저장소(`main`) 동기화 푸시
