@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { Challenge } from '@/lib/types';
 import { getDaysInMonth } from '@/lib/challengeHelper';
+import { getKstDateParts, parseDateParts } from '@/lib/dateUtils';
 
 interface ChallengeSettingsModalProps {
   challenge?: Challenge | null;
@@ -16,9 +17,7 @@ export default function ChallengeSettingsModal({
   onUpdated,
 }: ChallengeSettingsModalProps) {
   const isCreateMode = !challenge;
-  const now = new Date();
-  const defaultYear = now.getFullYear();
-  const defaultMonth = now.getMonth() + 1;
+  const { year: defaultYear, month: defaultMonth } = getKstDateParts();
   const defaultLastDay = getDaysInMonth(defaultYear, defaultMonth);
   const defaultStartDate = `${defaultYear}-${String(defaultMonth).padStart(2, '0')}-01`;
   const defaultTitle = `${defaultYear}년 ${defaultMonth}월 챌린지(${defaultMonth}/1~${defaultMonth}/${defaultLastDay})`;
@@ -31,9 +30,7 @@ export default function ChallengeSettingsModal({
   // 프리셋 적용 함수
   const applyPreset = (days: number, label: string) => {
     setTargetDays(days);
-    const start = new Date(startDate);
-    const year = start.getFullYear();
-    const month = start.getMonth() + 1;
+    const { year, month } = parseDateParts(startDate) ?? getKstDateParts();
 
     if (days === 7) {
       setTitle(`${year}년 ${month}월 1주 챌린지(7일)`);

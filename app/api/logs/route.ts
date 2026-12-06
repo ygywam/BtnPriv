@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { notion, NOTION_LOG_DB_ID, uploadImageToNotion, queryAllNotionDatabase, buildRichTextChunks } from '@/lib/notion';
 import { resolveChallengeIdForDate } from '@/lib/challengeHelper';
 import { ReadingLog } from '@/lib/types';
+import { getKstTodayStr } from '@/lib/dateUtils';
 
 // 노션 원본 페이지 객체를 ReadingLog 인터페이스로 변환
 function parseLogPage(page: any): ReadingLog {
@@ -98,7 +99,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: '관련 책 ID는 필수입니다.' }, { status: 400 });
     }
 
-    const logDate = date || new Date().toISOString().slice(0, 10);
+    const logDate = date || getKstTodayStr();
 
     // 읽은 날짜 기준으로 해당 기간/월 챌린지 ID 자동 확보 (날짜가 책 챌린지 기간 밖이면 날짜 기준 월 챌린지로 매핑)
     const targetChallengeId = await resolveChallengeIdForDate(logDate, challengeId);

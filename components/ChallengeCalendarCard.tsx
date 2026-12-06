@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState, useEffect } from 'react';
 import { Book, Challenge, Insight, ReadingLog } from '@/lib/types';
+import { getKstTodayStr } from '@/lib/dateUtils';
 
 interface ChallengeCalendarCardProps {
   challenge: Challenge | null;
@@ -44,13 +45,7 @@ export default function ChallengeCalendarCard({
   onOpenReportModal,
   onSelectBook,
 }: ChallengeCalendarCardProps) {
-  const todayStr = useMemo(() => {
-    const now = new Date();
-    const y = now.getFullYear();
-    const m = String(now.getMonth() + 1).padStart(2, '0');
-    const d = String(now.getDate()).padStart(2, '0');
-    return `${y}-${m}-${d}`;
-  }, []);
+  const todayStr = useMemo(() => getKstTodayStr(), []);
 
   // 챌린지 시작일 및 종료일 계산
   const { periodStart, periodEnd } = useMemo(() => {

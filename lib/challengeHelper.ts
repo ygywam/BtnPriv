@@ -1,6 +1,7 @@
 // 챌린지 자동 조회, 생성 및 기간 조절 헬퍼 함수
 import { notion, NOTION_CHALLENGE_DB_ID } from './notion';
 import { Challenge } from './types';
+import { getKstDateParts, parseDateParts } from './dateUtils';
 
 // 주어진 연, 월의 마지막 날짜(28~31) 구하기
 export function getDaysInMonth(year: number, month: number): number {
@@ -36,7 +37,7 @@ function extractYearMonth(dateStr?: string): { year: number; month: number; norm
  * 날짜(YYYY-MM-DD)를 기준으로 해당 월 챌린지를 찾고, 없으면 노션에 자동 생성
  */
 export async function getOrCreateChallengeByDate(dateStr?: string): Promise<Challenge> {
-  const { year, month } = extractYearMonth(dateStr);
+  const { year, month } = parseDateParts(dateStr) ?? getKstDateParts();
   const lastDay = getDaysInMonth(year, month);
 
   const monthStr = String(month).padStart(2, '0');
@@ -124,9 +125,7 @@ export async function createChallenge(
     throw new Error('NOTION_CHALLENGE_DB_ID 환경변수가 설정되지 않았습니다.');
   }
 
-  const start = new Date(startDate);
-  const year = start.getFullYear();
-  const month = start.getMonth() + 1;
+  const { year, month } = parseDateParts(startDate) ?? getKstDateParts();
   const lastDay = getDaysInMonth(year, month);
   const challengeTitle =
     title?.trim() || `${year}년 ${month}월 챌린지(${month}/1~${month}/${lastDay})`;

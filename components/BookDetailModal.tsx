@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { Book, ReadingLog, Insight, Challenge } from '@/lib/types';
+import { getKstTodayStr } from '@/lib/dateUtils';
 
 interface BookDetailModalProps {
   book: Book;
@@ -25,7 +26,7 @@ export default function BookDetailModal({
   const [loadingItems, setLoadingItems] = useState(false);
 
   // 일지 작성 입력값
-  const [logDate, setLogDate] = useState(new Date().toISOString().slice(0, 10));
+  const [logDate, setLogDate] = useState(getKstTodayStr());
   const [logPage, setLogPage] = useState<number | ''>('');
   const [logContent, setLogContent] = useState('');
   const [logImageUrl, setLogImageUrl] = useState('');
@@ -34,7 +35,7 @@ export default function BookDetailModal({
   // 문장수집 입력값
   const [insightQuote, setInsightQuote] = useState('');
   const [insightPage, setInsightPage] = useState('');
-  const [insightDate, setInsightDate] = useState(new Date().toISOString().slice(0, 10));
+  const [insightDate, setInsightDate] = useState(getKstTodayStr());
   const [insightImageUrl, setInsightImageUrl] = useState('');
   const [submittingInsight, setSubmittingInsight] = useState(false);
 
@@ -158,7 +159,7 @@ export default function BookDetailModal({
 
   const resetLogForm = () => {
     setEditingLogId(null);
-    setLogDate(new Date().toISOString().slice(0, 10));
+    setLogDate(getKstTodayStr());
     setLogPage('');
     setLogContent('');
     setLogImageUrl('');
@@ -168,14 +169,14 @@ export default function BookDetailModal({
     setEditingInsightId(null);
     setInsightQuote('');
     setInsightPage('');
-    setInsightDate(new Date().toISOString().slice(0, 10));
+    setInsightDate(getKstTodayStr());
     setInsightImageUrl('');
   };
 
   const handleStartEditLog = (item: { id: string; date: string; page: number; content: string }) => {
     setEditingInsightId(null);
     setEditingLogId(item.id);
-    setLogDate(item.date || new Date().toISOString().slice(0, 10));
+    setLogDate(item.date || getKstTodayStr());
     setLogPage(item.page ?? '');
     setLogContent(item.content || '');
     setLogImageUrl('');
@@ -186,7 +187,7 @@ export default function BookDetailModal({
   const handleStartEditInsight = (item: { id: string; date: string; page: string; content: string }) => {
     setEditingLogId(null);
     setEditingInsightId(item.id);
-    setInsightDate(item.date || new Date().toISOString().slice(0, 10));
+    setInsightDate(item.date || getKstTodayStr());
     setInsightPage(item.page || '');
     setInsightQuote(item.content || '');
     setInsightImageUrl('');

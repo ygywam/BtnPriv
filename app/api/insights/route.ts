@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { notion, NOTION_INSIGHT_DB_ID, uploadImageToNotion, queryAllNotionDatabase, buildRichTextChunks } from '@/lib/notion';
 import { resolveChallengeIdForDate } from '@/lib/challengeHelper';
 import { Insight } from '@/lib/types';
+import { getKstTodayStr } from '@/lib/dateUtils';
 
 // 노션 원본 페이지 객체를 Insight 인터페이스로 변환
 function parseInsightPage(page: any): Insight {
@@ -100,7 +101,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: '문장 내용은 필수입니다.' }, { status: 400 });
     }
 
-    const insightDate = date || new Date().toISOString().slice(0, 10);
+    const insightDate = date || getKstTodayStr();
 
     // 날짜 기준으로 해당 기간/월 챌린지 ID 자동 확보
     const targetChallengeId = await resolveChallengeIdForDate(insightDate, challengeId);
