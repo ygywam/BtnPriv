@@ -6,8 +6,8 @@ import DevLogModal from '@/components/DevLogModal';
 interface AppInfoModalsProps {
   theme: string;
   onChangeTheme: (t: string) => void;
-  searchApiType: 'aladin' | 'kakao' | 'naver';
-  onChangeSearchApiType: (t: 'aladin' | 'kakao' | 'naver') => void;
+  searchApiType: 'data4library' | 'aladin' | 'kakao' | 'naver';
+  onChangeSearchApiType: (t: 'data4library' | 'aladin' | 'kakao' | 'naver') => void;
   showSettingsModal: boolean;
   setShowSettingsModal: (v: boolean) => void;
   showDevLogModal: boolean;
@@ -84,11 +84,18 @@ export default function AppInfoModals({
                   <div className="grid grid-cols-1 gap-2">
                     {[
                       {
-                        id: 'kakao',
-                        title: '카카오 도서 + 국립중앙도서관 쪽수 (표준 추천)',
-                        sub: '카카오 표지·서지정보와 국립중앙도서관(NL) 쪽수 자동 추출 하이브리드 연동',
+                        id: 'data4library',
+                        title: '도서관 정보나루 + 국립중앙도서관 쪽수 (표준 추천)',
+                        sub: '도서관 정보나루 표지·서지정보와 국립중앙도서관(NL) 쪽수 자동 추출 하이브리드 연동',
                         isStandard: true,
                         disabled: false,
+                      },
+                      {
+                        id: 'kakao',
+                        title: '카카오 도서 (서비스 종료 예정)',
+                        sub: '카카오 도서 검색 API 지원 종료 예정에 따라 공공 API 표준으로 전환',
+                        isStandard: false,
+                        disabled: true,
                       },
                       {
                         id: 'aladin',
@@ -138,7 +145,7 @@ export default function AppInfoModals({
                   </div>
                   <div className="p-2.5 bg-amber-50 rounded-xl border border-amber-200 text-[11px] text-stone-600 leading-relaxed">
                     💡 <strong>도서 검색 엔진 하이브리드 안내</strong><br />
-                    알라딘(2026.10.30)과 네이버(2026.07.31) Open API 서비스가 종료됨에 따라, 북튜닝은 고화질 표지와 빠른 서지 검색을 지원하는 <strong>카카오 도서 검색</strong>과 대한민국 정식 출판 도서의 총 쪽수를 제공하는 <strong>국립중앙도서관(NL) 서지정보 API</strong>를 지능형 하이브리드로 결합하여 지원합니다.
+                    알라딘(2026.10.30)·네이버(2026.07.31) 서비스 종료 및 카카오 도서 검색 API 종료 예정에 따라, 북튜닝은 도서 표지·서지정보·책소개를 제공하는 <strong>도서관 정보나루</strong>와 정식 출판 도서의 총 쪽수를 제공하는 <strong>국립중앙도서관(NL) 서지정보 API</strong>를 지능형 공공 하이브리드로 결합하여 지원합니다.
                   </div>
                 </div>
               </div>
@@ -215,7 +222,7 @@ export default function AppInfoModals({
                     <strong>Google LLC (Gemini API)</strong>: AI 독서 리포트, 블로그 글 생성, 감상문 초안 및 사진 본문 OCR 추출 (구글 모델 학습에 이용되지 않는 전용 기업용 API 규격 준수).
                   </li>
                   <li>
-                    <strong>Kakao Corp. & 국립중앙도서관</strong>: 도서 검색 시 입력된 도서명 및 ISBN을 바탕으로 표지 이미지와 총 페이지 수 서지정보 연동 (개인 식별정보 전송 없음).
+                    <strong>도서관 정보나루 &amp; 국립중앙도서관</strong>: 도서 검색 시 입력된 도서명 및 ISBN을 바탕으로 표지 이미지, 책소개 및 총 페이지 수 서지정보 연동 (개인 식별정보 전송 없음).
                   </li>
                 </ul>
               </div>
@@ -272,7 +279,7 @@ export default function AppInfoModals({
               </div>
 
               <div className="p-2.5 bg-stone-50 rounded-xl border border-stone-200 text-[11px] text-stone-500">
-                <strong>시행일자</strong>: 2026년 11월 13일 (개정)<br />
+                <strong>시행일자</strong>: 2026년 12월 14일 (개정)<br />
                 본 개인정보처리방침은 법령, 보안 정책 또는 웹앱 기능 변경에 따라 내용이 추가, 삭제 및 수정될 수 있으며, 개정 시 개발로그(버전 업데이트)를 통해 고지합니다.
               </div>
             </div>
@@ -334,7 +341,8 @@ export default function AppInfoModals({
                 <ul className="list-disc pl-4 space-y-0.5 text-stone-600">
                   <li><strong>Notion API</strong>: Notion Labs, Inc. API Terms & Privacy Policy 준수 (개인 서재 DB 양방향 동기화)</li>
                   <li><strong>Google Gemini API</strong>: Google APIs Terms of Service 준수 (개인 감상문/월간 리포트 생성 및 사진 OCR)</li>
-                  <li><strong>카카오 도서 검색 API & 국립중앙도서관 서지정보 Open API</strong>: Kakao Corp. 오픈API 및 국립중앙도서관 공공데이터 이용조건 준수 (표지·서지정보 및 총 페이지수 자동 추출 하이브리드 표준 연동)</li>
+                  <li><strong>도서관 정보나루 Open API &amp; 국립중앙도서관 서지정보 Open API</strong>: 공공데이터 이용조건 및 비영리 도서 표지 표시 약관 준수 (표지·서지정보·책소개 및 총 페이지수 자동 추출 하이브리드 표준 연동)</li>
+                  <li><strong>카카오 도서 검색 API</strong>: Kakao Corp. 오픈API (서비스 종료 예정에 따른 비활성화)</li>
                   <li><strong>알라딘 도서 검색 Open API</strong>: (주)알라딘커뮤니케이션 TTB API (2026.10.30 서비스 공식 종료 고지)</li>
                   <li><strong>네이버 검색 API</strong>: NAVER Corp. 오픈API (2026.07.31 서비스 공식 종료 고지)</li>
                 </ul>

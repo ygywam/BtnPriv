@@ -18,7 +18,7 @@ import SpotlightTutorial from '@/components/SpotlightTutorial';
 export default function Home() {
   // 1. 테마 및 검색 엔진 상태
   const [theme, setTheme] = useState('theme-base');
-  const [searchApiType, setSearchApiType] = useState<'kakao' | 'aladin' | 'naver'>('kakao');
+  const [searchApiType, setSearchApiType] = useState<'data4library' | 'kakao' | 'aladin' | 'naver'>('data4library');
 
   // 2. 핵심 도메인 데이터
   const [challenges, setChallenges] = useState<Challenge[]>([]);
@@ -63,11 +63,9 @@ export default function Home() {
     setTheme(savedTheme);
     document.body.className = savedTheme;
 
-    // 알라딘(2026.10 종료) 및 네이버(2026.07 종료) 서비스 종료에 따라 카카오+국립중앙도서관 표준 엔진 적용
-    const rawApiType = localStorage.getItem('search_api_type');
-    const savedApiType = rawApiType === 'kakao' ? 'kakao' : 'kakao';
-    setSearchApiType(savedApiType);
-    localStorage.setItem('search_api_type', 'kakao');
+    // 알라딘·네이버 종료 및 카카오 종료 예정에 따라 도서관 정보나루+국립중앙도서관 표준 엔진 적용
+    setSearchApiType('data4library');
+    localStorage.setItem('search_api_type', 'data4library');
 
     loadInitialData();
   }, []);
@@ -78,7 +76,7 @@ export default function Home() {
     localStorage.setItem('app_theme', newTheme);
   };
 
-  const changeSearchApiType = (newType: 'aladin' | 'kakao' | 'naver') => {
+  const changeSearchApiType = (newType: 'data4library' | 'aladin' | 'kakao' | 'naver') => {
     setSearchApiType(newType);
     localStorage.setItem('search_api_type', newType);
   };
@@ -189,7 +187,7 @@ export default function Home() {
     }
   };
 
-  // 검색 결과 선택 시 확인 모달 열기 + 쪽수 미확보 시 국립중앙도서관(NL) 실시간 재조회
+  // 검색 결과 선택 시 확인 모달 열기 + 쪽수/책소개 미확보 시 국립중앙도서관(NL) 및 도서관 정보나루 실시간 보정 조회
   const handleSelectSearchResult = async (b: any) => {
     setManualTitle(b.title || '');
     setManualAuthor(b.author || '');
@@ -198,12 +196,14 @@ export default function Home() {
     setManualCover(b.coverUrl || '');
     setManualTargetChallengeId(selectedChallengeId || challenges[0]?.id || '');
 
-    // 1. 이미 국립중앙도서관 쪽수가 파싱되어 있으면 바로 반영
     if (b.totalPages > 0) {
       setManualPages(b.totalPages);
     } else {
       setManualPages('');
-      // 2. 쪽수가 0이면 국립중앙도서관에 단일 도서 정밀 쪽수 실시간 재조회 (ISBN13 ➔ ISBN10 ➔ 제목)
+    }
+
+    // 쪽수가 없거나 책소개가 비어 있으면 서버에서 쪽수(NL) 및 책소개(정보나루 상세) 실시간 병렬 조회
+    if (!b.totalPages || !b.description) {
       const targetIsbn = b.isbn13 || b.isbn || b.externalId || '';
       if (targetIsbn || b.title) {
         try {
@@ -211,8 +211,13 @@ export default function Home() {
             `/api/search-books?action=fetch_pages&isbn=${encodeURIComponent(targetIsbn)}&title=${encodeURIComponent(b.title || '')}`
           );
           const pData = await res.json();
-          if (pData.ok && pData.pages > 0) {
-            setManualPages(pData.pages);
+          if (pData.ok) {
+            if (!b.totalPages && pData.pages > 0) {
+              setManualPages(pData.pages);
+            }
+            if (!b.description && pData.description) {
+              setManualDesc(pData.description);
+            }
           }
         } catch {
           // 재조회 오류 시 수동 입력 유지

@@ -60,5 +60,5 @@ export interface SearchResultBook {
   totalPage: number;
   description: string;
   isbn?: string;
-  source: 'kakao' | 'naver' | 'aladin' | 'nl';
+  source: 'data4library' | 'kakao' | 'naver' | 'aladin' | 'nl';
 }

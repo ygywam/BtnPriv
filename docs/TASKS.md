@@ -111,3 +111,10 @@
 - [x] 독서일지(`PATCH /api/logs`) 및 문장수집(`PATCH /api/insights`) 수정 시 읽은 날짜에 맞는 `관련 챌린지` Relation 자동 갱신
 - [x] 독서일지·문장수집 신규 작성(`POST`) 시에도 날짜가 챌린지 기간 밖이면 날짜 기준 월 챌린지로 자동 보정
 - [x] Git 커밋 및 GitHub 원격 저장소(`main`) 동기화 푸시
+
+## 16단계: 도서 검색 엔진을 도서관 정보나루 + 국립중앙도서관(NL) 공공 하이브리드로 전환
+- [x] 카카오 API 종료 예정 대응: 도서관 정보나루(`srchBooks`, `srchDtlList`) + 국립중앙도서관(`NL`) 쪽수 자동 매핑 파이프라인 구축 (`app/api/search-books/route.ts`)
+- [x] 단일 도서 선택(`action=fetch_pages`) 시 쪽수(NL) 및 책소개(정보나루 상세) 병렬 보정 조회 연동 (`app/page.tsx`)
+- [x] 홈 탭(`HomeTab.tsx`), 설정·약관 모달(`AppInfoModals.tsx`), 직접 등록 모달(`ManualBookModal.tsx`), 가이드 투어(`SpotlightTutorial.tsx`), 타입(`lib/types.ts`) 표준 엔진 전환 및 카카오 종료 예정 표기
+- [x] `.env.example`, `PROJECT.md`, `README.md`, `docs/SETUP_GUIDE.md` 환경변수(`DATA4LIBRARY_API_KEY`) 및 발급 안내 최신화
+- [x] Git 커밋 및 GitHub 원격 저장소(`main`) 동기화 푸시
